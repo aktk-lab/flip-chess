@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Flip Chess (裏返し型チェス)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body { font-family: sans-serif; text-align: center; background: #f4f4f4; }
+  .board-container { display: flex; flex-direction: column; align-items: center; }
+  .board { display: grid; grid-template-columns: repeat(8, 40px); grid-template-rows: repeat(8, 40px);
+           margin: 10px; border: 2px solid #333; }
+  .square { width: 40px; height: 40px; display: flex; justify-content: center; align-items: center;
+            font-size: 24px; }
+  .white { background: #eee; }
+  .black { background: #888; color: white; }
+  button { margin: 5px; padding: 6px 12px; }
+</style>
+</head>
+<body>
+<h2>Flip Chess (裏返し型チェス)</h2>
+<div class="board-container">
+  <h3>盤A (通常チェス)</h3>
+  <div id="boardA" class="board"></div>
+  <button onclick="sendToB()">⇄ B盤へ送る</button>
+  <h3>盤B (裏返しチェス - 特殊ルール)</h3>
+  <div id="boardB" class="board"></div>
+</div>
+
+<script>
+const initialSetup = [
+  ["♜","♞","♝","♛","♚","♝","♞","♜"],
+  ["♟","♟","♟","♟","♟","♟","♟","♟"],
+  ["","","","","","","",""],
+  ["","","","","","","",""],
+  ["","","","","","","",""],
+  ["","","","","","","",""],
+  ["♙","♙","♙","♙","♙","♙","♙","♙"],
+  ["♖","♘","♗","♕","♔","♗","♘","♖"]
+];
+
+let boardA = JSON.parse(JSON.stringify(initialSetup));
+let boardB = Array.from({length:8},()=>Array(8).fill(""));
+
+function drawBoard(board, elementId){
+  let el = document.getElementById(elementId);
+  el.innerHTML = "";
+  for(let r=0;r<8;r++){
+    for(let c=0;c<8;c++){
+      let sq=document.createElement("div");
+      sq.className="square "+((r+c)%2?"black":"white");
+      sq.textContent=board[r][c];
+      el.appendChild(sq);
+    }
+  }
+}
+
+function sendToB(){
+  // sample: send random piece from A to same coords in B
+  for(let r=0;r<8;r++){
+    for(let c=0;c<8;c++){
+      if(boardA[r][c]!=""){
+        boardB[r][c]=transformPiece(boardA[r][c]);
+        boardA[r][c]="";
+        drawBoard(boardA,"boardA");
+        drawBoard(boardB,"boardB");
+        return;
+      }
+    }
+  }
+}
+
+function transformPiece(p){
+  // 裏返し型ルール
+  switch(p){
+    case "♘": return "♞*"; // ナイト→ナイトライダー
+    case "♞": return "♘*";
+    case "♕": return "♛*"; // クイーン→Amazon(♛N)
+    case "♛": return "♕*";
+    case "♙": return "♙*"; // ポーン→横移動可
+    case "♟": return "♟*";
+    default: return p;
+  }
+}
+
+drawBoard(boardA,"boardA");
+drawBoard(boardB,"boardB");
+</script>
+</body>
+</html>
